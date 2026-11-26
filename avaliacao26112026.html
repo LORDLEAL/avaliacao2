@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2ª Avaliação de Informática - Prof. Washington Leal</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --leal-primary: #156082;
+      --leal-primary-dark: #0f4863;
+      --leal-primary-light: #e6f0f5;
+      --leal-bg: #F3F4F6;
+      --leal-surface: #FFFFFF;
+      --leal-text: #1F2937;
+    }
+
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--leal-bg);
+      color: var(--leal-text);
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    :fullscreen, ::backdrop {
+      background-color: #F3F4F6 !important;
+      overflow-y: auto !important;
+    }
+
+    #app-root:fullscreen {
+      background-color: #F3F4F6;
+      overflow-y: auto;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-leal {
+      background-color: var(--leal-primary);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .btn-leal:hover:not(:disabled) {
+      background-color: var(--leal-primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(21, 96, 130, 0.25);
+    }
+
+    .btn-leal:disabled {
+      background-color: #9CA3AF;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option-card {
+      border: 2px solid #E5E7EB;
+      transition: all 0.15s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--leal-primary);
+      background-color: #F8FAFC;
+    }
+
+    .option-card.selected {
+      border-color: var(--leal-primary);
+      background-color: var(--leal-primary-light);
+      font-weight: 600;
+    }
+
+    /* Estilo Planilha Excel / Calc Real (Sem tag <table>) */
+    .excel-wrapper {
+      border: 1px solid #94A3B8;
+      border-radius: 6px;
+      overflow-x: auto;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      user-select: none;
+    }
+
+    .excel-col-header {
+      background-color: #E2E8F0;
+      color: #334155;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+      border-right: 1px solid #94A3B8;
+      border-bottom: 1px solid #94A3B8;
+      padding: 5px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .excel-row-num {
+      background-color: #E2E8F0;
+      color: #334155;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+      border-right: 1px solid #94A3B8;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-header {
+      background-color: #156082;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .sheet-cell {
+      border-right: 1px solid #CBD5E1;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 5px 7px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      position: relative;
+      transition: background-color 0.1s;
+    }
+
+    /* Células selecionáveis para fórmula (estilo borda pontilhada do Excel) */
+    .xl-ref-target {
+      cursor: cell;
+    }
+
+    .xl-ref-selected {
+      background-color: #DBEAFE !important;
+      outline: 2px dashed #2563EB !important;
+      outline-offset: -2px;
+      z-index: 15;
+    }
+
+    /* Célula Editável Estilo Excel com Alça de Preenchimento */
+    .xl-cell-box {
+      position: relative;
+      width: 100%;
+      height: 32px;
+    }
+
+    .xl-input {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #0F172A;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .xl-input:focus {
+      border: 2px solid #15803D;
+      background-color: #FFFFFF;
+      z-index: 10;
+    }
+
+    .xl-input.xl-drag-highlight {
+      border: 2px dashed #15803D !important;
+      background-color: #DCFCE7 !important;
+    }
+
+    .xl-input.xl-has-value:not(:focus) {
+      background-color: #F8FAFC;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    .xl-input.xl-error-val:not(:focus) {
+      color: #DC2626;
+      background-color: #FEF2F2;
+    }
+
+    /* Alça de preenchimento (quadradinho verde no canto inferior direito) */
+    .xl-fill-handle {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 9px;
+      height: 9px;
+      background-color: #15803D;
+      border: 1.5px solid #FFFFFF;
+      cursor: crosshair;
+      z-index: 20;
+      display: none;
+    }
+
+    .xl-cell-box.show-handle .xl-fill-handle {
+      display: block;
+    }
+
+    /* Barra de Fórmulas no topo da planilha */
+    .fx-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #F8FAFC;
+      border: 1px solid #94A3B8;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .timer-pulse {
+      animation: pulseRed 1.5s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { background-color: #DC2626; }
+      50% { background-color: #991B1B; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-root" class="min-h-screen flex flex-col bg-[#F3F4F6]">
+
+    <!-- BARRA SUPERIOR FIXA -->
+    <header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#156082] text-white flex items-center justify-center font-extrabold text-lg tracking-tighter shadow-sm">
+            LT
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-gray-800 leading-tight">LEALTECH • Prof. Washington Leal</h1>
+            <p class="text-xs text-gray-500">CCInter • 2ª Avaliação de Informática</p>
+          </div>
+        </div>
+
+        <div id="timer-wrapper" class="hidden items-center gap-3">
+          <div class="text-right hidden md:block">
+            <p id="header-student-name" class="text-xs font-bold text-gray-700"></p>
+            <p id="header-student-class" class="text-[11px] text-gray-500"></p>
+          </div>
+
+          <button id="btn-toggle-fullscreen" type="button" title="Alternar Tela Cheia (ESC para sair)"
+            class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700">
+            <svg class="w-4 h-4 text-[#156082]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <span id="fs-btn-label">Tela Cheia</span>
+          </button>
+
+          <div id="timer-box" class="flex items-center gap-2 bg-[#156082] text-white px-4 py-2 rounded-lg font-mono-code font-bold text-base sm:text-lg shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span id="timer-display">70:00</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+      <!-- TELA 1: LOGIN -->
+      <section id="screen-login" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden max-w-xl mx-auto">
+        <div class="bg-[#156082] px-6 py-5 text-white">
+          <span class="inline-block bg-white/20 text-xs font-semibold px-2.5 py-1 rounded uppercase tracking-wider mb-2">
+            Acesso Restrito
+          </span>
+          <h2 class="text-2xl font-bold">2ª Avaliação de Informática</h2>
+          <p class="text-sm text-blue-100 mt-1">Preencha os dados abaixo para abrir a prova em tela cheia.</p>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg text-xs text-amber-900 space-y-1.5">
+            <p class="font-bold uppercase text-amber-800 flex items-center gap-1.5">
+              ⚠️ Regulamento da Avaliação
+            </p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><strong>Proibido o uso de celular:</strong> O aparelho deve permanecer guardado completamente.</li>
+              <li><strong>Avaliação individual:</strong> Qualquer comunicação ou consulta anulará a prova.</li>
+              <li><strong>Tempo limite:</strong> Você terá <strong>70 minutos</strong> corridos após iniciar. Ao zerar, a prova será enviada automaticamente.</li>
+              <li><strong>Planilhas Interativas:</strong> Digite <code>=</code> e clique ou arraste nas células para montar fórmulas, use <strong>F4</strong> para travar (<code>$</code>) e arraste a <strong>alça verde</strong> para baixo!</li>
+            </ul>
+          </div>
+
+          <div>
+            <label for="exam-password" class="block text-sm font-semibold text-gray-700 mb-1">
+              1. Senha da Avaliação *
+            </label>
+            <input type="password" id="exam-password" placeholder="Digite a senha informada pelo professor"
+              class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#156082] focus:border-[#156082] outline-none font-mono-code" />
+            <p id="password-error" class="text-red-600 text-xs font-medium mt-1 hidden">
+              Senha incorreta. Verifique com o Prof. Washington Leal.
+            </p>
+          </div>
+
+          <div id="student-fields" class="space-y-4 pt-2 border-t border-gray-100 hidden">
+            <div>
+              <label for="student-name" class="block text-sm font-semibold text-gray-700 mb-1">
+                2. Nome Completo do Aluno *
+              </label>
+              <input type="text" id="student-name" placeholder="Ex: João da Silva Santos"
+                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#156082] focus:border-[#156082] outline-none" />
+            </div>
+
+            <div>
+              <label for="student-class" class="block text-sm font-semibold text-gray-700 mb-1">
+                3. Selecione sua Turma *
+              </label>
+              <select id="student-class"
+                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-[#156082] focus:border-[#156082] outline-none">
+                <option value="">-- Selecione a Turma --</option>
+                <option value="Informática A">Informática A</option>
+                <option value="Informática B">Informática B</option>
+                <option value="Informática C">Informática C</option>
+                <option value="Informática D">Informática D</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="login-form-error" class="text-red-600 text-xs font-medium hidden">
+            Por favor, informe a senha correta, seu nome completo e selecione a turma.
+          </p>
+
+          <button id="btn-start-exam" type="button"
+            class="w-full btn-leal font-bold py-3.5 px-6 rounded-xl text-base shadow-sm flex items-center justify-center gap-2">
+            <span>Verificar Senha e Iniciar Prova</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 2: ÁREA DA PROVA -->
+      <section id="screen-exam" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div class="flex justify-between items-center text-sm font-semibold text-gray-700 mb-2">
+            <span id="progress-label">Questão 1 de 17</span>
+            <span id="question-weight-badge" class="bg-[#e6f0f5] text-[#156082] px-3 py-0.5 rounded-full text-xs font-bold">
+              Valor: 0,00 pt
+            </span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+            <div id="progress-bar" class="bg-[#156082] h-2.5 rounded-full transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <div id="question-card" class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8">
+          <div id="question-content" class="space-y-6">
+            <!-- Renderizado dinamicamente pelo JS -->
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-gray-500">
+              * Responda esta questão para liberar a próxima.
+            </span>
+            <button id="btn-next-question" type="button" disabled
+              class="btn-leal font-bold py-3 px-7 rounded-xl text-sm sm:text-base flex items-center gap-2">
+              <span id="btn-next-text">Próxima Questão</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 3: RESULTADO FINAL -->
+      <section id="screen-result" class="hidden space-y-6">
+        <div id="esc-banner" class="bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+          <span>
+            💡 <strong>Prova finalizada!</strong> Você pode pressionar a tecla <kbd class="px-2 py-0.5 bg-white border border-gray-300 rounded font-mono-code font-bold">ESC</kbd> no teclado para sair do modo Tela Cheia.
+          </span>
+          <button onclick="exitFullscreenSafe()" class="text-[#156082] font-bold underline hover:text-[#0f4863]">
+            Sair da Tela Cheia agora
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+          <div class="bg-[#156082] px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span id="result-status-tag" class="inline-block bg-white/20 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                Avaliação Concluída
+              </span>
+              <h2 id="result-student-name" class="text-2xl font-bold">Aluno</h2>
+              <p id="result-student-meta" class="text-sm text-blue-100 mt-0.5">Turma • Tempo utilizado</p>
+            </div>
+
+            <div class="bg-white text-gray-900 rounded-xl px-6 py-4 text-center shadow-inner min-w-[160px]">
+              <p class="text-xs font-bold uppercase text-gray-500 tracking-wider">Nota Final</p>
+              <p id="result-score" class="text-4xl font-extrabold text-[#156082] mt-1">0,00</p>
+              <p class="text-xs text-gray-500 mt-0.5">de 10,00 pontos</p>
+            </div>
+          </div>
+
+          <div class="p-6 bg-gray-50 flex flex-wrap gap-4 justify-between items-center text-sm">
+            <div class="flex items-center gap-6">
+              <span class="flex items-center gap-2 font-semibold text-green-700">
+                <span class="w-3.5 h-3.5 rounded-full bg-green-600 inline-block"></span>
+                Acertos: <strong id="count-correct">0</strong>
+              </span>
+              <span class="flex items-center gap-2 font-semibold text-red-700">
+                <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span>
+                Erros: <strong id="count-wrong">0</strong>
+              </span>
+            </div>
+            <button onclick="window.print()" class="text-[#156082] font-semibold hover:underline flex items-center gap-1.5">
+              🖨️ Imprimir / Salvar PDF do Comprovante
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-gray-800 px-1">Gabarito Detalhado e Correção</h3>
+          <div id="gabarito-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 mt-auto">
+      MAMÃE - Associação de Assistência à Criança Santamarense • CCInter Clube da Turma Santa Terezinha • Prof. Washington Leal
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO GERAL, SENHA E IMAGENS REAIS
+    // =========================================================================
+    const EXAM_PASSWORD = "2011199503061997";
+    const TOTAL_TIME_SECONDS = 70 * 60;
+
+    const HARDWARE_IMAGES = {
+      hd: "./HD.jpg",
+      memoria: "./MEMORIA.png",
+      placaRede: "./PLACA_REDE.jpg",
+      placaVideo: "./PLACA_VIDEO.png",
+      placaMae: "./PLACA_MAE.png",
+      fonte: "./FONTE.jpg"
+    };
+
+    let state = {
+      studentName: "",
+      studentClass: "",
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      timeRemaining: TOTAL_TIME_SECONDS,
+      timerInterval: null,
+      finishedByTimeout: false
+    };
+
+    // =========================================================================
+    // CONTROLE DE TELA CHEIA (FULLSCREEN)
+    // =========================================================================
+    function enterFullscreenSafe() {
+      const elem = document.getElementById("app-root") || document.documentElement;
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+        else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+        else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+      }
+    }
+
+    function exitFullscreenSafe() {
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+    }
+
+    document.getElementById("btn-toggle-fullscreen").addEventListener("click", () => {
+      if (document.fullscreenElement) exitFullscreenSafe();
+      else enterFullscreenSafe();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      const label = document.getElementById("fs-btn-label");
+      if (label) label.textContent = document.fullscreenElement ? "Sair Tela Cheia (ESC)" : "Tela Cheia";
+    });
+
+    function buildHardwareImageHTML(src, altText) {
+      return `
+        <div class="flex flex-col items-center justify-center bg-white border-2 border-slate-200 rounded-xl p-4 my-2 max-w-md mx-auto shadow-sm">
+          <img src="${src}" alt="${altText}"
+               class="max-h-52 w-auto object-contain rounded-lg"
+               onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'p-6 text-center text-xs text-red-600\\'>Imagem <strong>${src}</strong> não encontrada na pasta.<br>Verifique o upload no GitHub.</div>';" />
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE QUESTÕES DA 2ª AVALIAÇÃO DE INFORMÁTICA (TOTAL = 10,00 PONTOS)
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      {
+        id: "q1_1",
+        origNum: "1.1",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.1 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.hd, "Componente 1.1"),
+        options: ["HD", "Placa de Áudio", "Memória RAM", "Placa de Vídeo"],
+        correct: 0
+      },
+      {
+        id: "q1_2",
+        origNum: "1.2",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.2 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.memoria, "Componente 1.2"),
+        options: ["Estabilizador", "Memória RAM", "Leitor CD/DVD", "Placa de Áudio"],
+        correct: 1
+      },
+      {
+        id: "q1_3",
+        origNum: "1.3",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.3 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.placaRede, "Componente 1.3"),
+        options: ["Estabilizador", "Placa de Rede", "Processador", "HD"],
+        correct: 1
+      },
+      {
+        id: "q1_4",
+        origNum: "1.4",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.4 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.placaVideo, "Componente 1.4"),
+        options: ["Fonte de Alimentação", "Cooler", "Placa de Vídeo", "Placa de Áudio"],
+        correct: 2
+      },
+      {
+        id: "q1_5",
+        origNum: "1.5",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.5 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.placaMae, "Componente 1.5"),
+        options: ["Placa-Mãe", "Cooler", "Leitor CD/DVD", "Placa de Rede"],
+        correct: 0
+      },
+      {
+        id: "q1_6",
+        origNum: "1.6",
+        type: "mcq",
+        weight: 0.10,
+        title: "1.6 - Identifique o nome do componente de hardware mostrado na imagem abaixo:",
+        visual: buildHardwareImageHTML(HARDWARE_IMAGES.fonte, "Componente 1.6"),
+        options: ["Placa-Mãe", "Fonte de Alimentação", "Leitor CD/DVD", "Placa de Vídeo"],
+        correct: 1
+      },
+
+      // Questão 2 (1,00 pt) - TEXTO E GABARITO EM TIMES NEW ROMAN
+      {
+        id: "q2",
+        origNum: "2",
+        type: "mcq",
+        weight: 1.00,
+        title: "2 - Identifique a formatação correta aplicada no fragmento de texto abaixo:",
+        visual: `
+          <div class="bg-white border-2 border-slate-300 rounded-xl p-5 my-2 shadow-inner text-slate-900 max-w-2xl mx-auto" style="font-family: 'Times New Roman', Times, serif;">
+            <h4 class="text-center font-bold text-lg mb-1">
+              Ensinar a Pescar: A Base do Ensino Profissional Transformador
+            </h4>
+            <p class="text-center text-xs text-slate-700 mb-3">
+              Por Washington Leal
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm leading-relaxed text-justify">
+              <p>
+                <span class="float-left text-4xl font-bold leading-none mr-2 text-slate-900" style="font-family: 'Old English Text MT', 'Times New Roman', serif;">N</span>o contexto do ensino profissional, a máxima "ensinar a pescar, e não apenas dar o peixe" ganha um significado profundo. Quando o educador prioriza a construção do conhecimento em vez da simples entrega de respostas prontas, ele promove autonomia e raciocínio crítico.
+              </p>
+              <p>
+                A formação profissional precisa ir além da prática mecânica. Ensinar a "pescar" é capacitar o indivíduo a pensar, resolver problemas, lidar com imprevistos e tomar decisões com segurança no mundo do trabalho.
+              </p>
+            </div>
+          </div>`,
+        options: [
+          "Fonte Times New, capitular Old English, dividido em Colunas, corpo do texto justificado e título centralizado.",
+          "Fonte Arial, Capitular com Algerian, dividido em Colunas, corpo justificado, título centralizado e negrito, itálico em algumas palavras.",
+          "Fonte Arial, dividido em Colunas, Capitular com Arial, alinhado à esquerda, texto e título centralizado, negrito, itálico.",
+          "Fonte Times New, Capitular Old English, em colunas, corpo do texto à esquerda, título centralizado com negrito."
+        ],
+        correct: 0
+      },
+
+      // Questão 3.1 (0,15 pt)
+      {
+        id: "q3_1",
+        origNum: "3.1",
+        type: "mcq",
+        weight: 0.15,
+        title: "3.1 - Qual tipo de formatação ABNT temos no fragmento abaixo?",
+        visual: `
+          <div class="bg-white border-2 border-slate-300 rounded-lg p-6 my-2 max-w-xs mx-auto text-center shadow-sm font-serif text-xs space-y-6">
+            <p class="font-bold tracking-wider uppercase">ASTOLFO RANOLFO</p>
+            <p class="font-bold text-sm uppercase py-2">DEEP WEB</p>
+            <p class="text-right text-[11px] pl-12 text-slate-600 leading-snug">
+              Trabalho apresentado como requisito parcial de avaliação da unidade curricular...
+            </p>
+            <p class="font-semibold">Orientador: Prof. Washington Leal</p>
+            <p class="font-bold pt-2">SÃO PAULO<br>2026</p>
+          </div>`,
+        options: [
+          "Sumário",
+          "Folha de rosto",
+          "Ficha catalográfica",
+          "Referências Bibliográficas"
+        ],
+        correct: 1
+      },
+
+      // Questão 3.2 (0,30 pt)
+      {
+        id: "q3_2",
+        origNum: "3.2",
+        type: "mcq",
+        weight: 0.30,
+        title: "3.2 - Quantas colunas e linhas serão necessárias para criar a estrutura da tabela abaixo?",
+        visual: `
+          <div class="max-w-md mx-auto my-3 border-2 border-slate-700 bg-white text-xs font-semibold text-center">
+            <div class="grid grid-cols-5 border-b border-slate-700 bg-slate-100">
+              <div class="p-2 border-r border-slate-700">Cód</div>
+              <div class="p-2 border-r border-slate-700">Produto</div>
+              <div class="p-2 border-r border-slate-700">Qtd</div>
+              <div class="p-2 border-r border-slate-700">Unit.</div>
+              <div class="p-2">Total</div>
+            </div>
+            <div class="grid grid-cols-5 border-b border-slate-700">
+              <div class="p-2 border-r border-slate-700">01</div>
+              <div class="p-2 border-r border-slate-700">Mouse</div>
+              <div class="p-2 border-r border-slate-700">10</div>
+              <div class="p-2 border-r border-slate-700">25,00</div>
+              <div class="p-2">250,00</div>
+            </div>
+            <div class="grid grid-cols-5 border-b border-slate-700">
+              <div class="p-2 border-r border-slate-700">02</div>
+              <div class="p-2 border-r border-slate-700">Teclado</div>
+              <div class="p-2 border-r border-slate-700">05</div>
+              <div class="p-2 border-r border-slate-700">50,00</div>
+              <div class="p-2">250,00</div>
+            </div>
+            <div class="grid grid-cols-5 border-b border-slate-700">
+              <div class="p-2 border-r border-slate-700">03</div>
+              <div class="p-2 border-r border-slate-700">Monitor</div>
+              <div class="p-2 border-r border-slate-700">02</div>
+              <div class="p-2 border-r border-slate-700">600,00</div>
+              <div class="p-2">1.200,00</div>
+            </div>
+            <div class="grid grid-cols-5 bg-slate-50">
+              <div class="col-span-4 p-2 border-r border-slate-700 text-right">TOTAL GERAL</div>
+              <div class="p-2">1.700,00</div>
+            </div>
+          </div>`,
+        options: [
+          "5 Colunas e 5 Linhas",
+          "3 Colunas e 4 Linhas",
+          "7 Colunas e 5 Linhas",
+          "Nenhuma das Alternativas"
+        ],
+        correct: 0
+      },
+
+      // Questão 4 (0,25 pt)
+      {
+        id: "q4",
+        origNum: "4",
+        type: "mcq",
+        weight: 0.25,
+        title: "4 - Usando as funções =MÁXIMO(...) - MÍNIMO(...) numa matriz de salários teríamos como resultado uma...",
+        options: [
+          "Frequência",
+          "Mediana",
+          "Amplitude",
+          "Moda"
+        ],
+        correct: 2
+      },
+
+      // Questão 5 (0,40 pt)
+      {
+        id: "q5",
+        origNum: "5",
+        type: "mcq",
+        weight: 0.40,
+        title: "5 - Como se chama o processo de unir várias células em uma única célula?",
+        options: [
+          "Quebra de texto",
+          "Tabela",
+          "Moeda",
+          "Mesclar"
+        ],
+        correct: 3
+      },
+
+      // Questão 6 (0,40 pt)
+      {
+        id: "q6",
+        origNum: "6",
+        type: "mcq",
+        weight: 0.40,
+        title: "6 - Um duplo clique na régua lateral (vertical) do Microsoft Word serve para...",
+        options: [
+          "Salvar o documento",
+          "Unir várias células em uma",
+          "Configurar página",
+          "Criar tabela"
+        ],
+        correct: 2
+      },
+
+      // Questão 7 (1,50 pts)
+      {
+        id: "q7",
+        origNum: "7",
+        type: "sheet_q7",
+        weight: 1.50,
+        title: "7 - Preencha a planilha usando APENAS FÓRMULAS (iniciando com =). Você pode clicar nas células para montar a fórmula, usar F4 para travar ($) e arrastar a alça verde:",
+        subtitle: "Obs.: A pontuação da planilha está no acerto das fórmulas e do Total Geral (D8 e F8).",
+        rows: [
+          { rowNum: 3, name: "Bota", qtd: 10, unit: 80.00, totalCompra: 800.00, precoRevenda: 96.00, totalRevenda: 960.00 },
+          { rowNum: 4, name: "Sapatênis", qtd: 20, unit: 50.00, totalCompra: 1000.00, precoRevenda: 60.00, totalRevenda: 1200.00 },
+          { rowNum: 5, name: "Mocassim", qtd: 45, unit: 70.00, totalCompra: 3150.00, precoRevenda: 84.00, totalRevenda: 3780.00 },
+          { rowNum: 6, name: "Tamanco", qtd: 36, unit: 60.00, totalCompra: 2160.00, precoRevenda: 72.00, totalRevenda: 2592.00 }
+        ],
+        expectedTotalCompra: 7110.00,
+        expectedTotalRevenda: 8532.00
+      },
+
+      // Questão 8 (2,00 pts)
+      {
+        id: "q8",
+        origNum: "8",
+        type: "sheet_q8",
+        weight: 2.00,
+        title: "8 - Observe a planilha de estoque abaixo e monte as FÓRMULAS clicando nas células correspondentes:",
+        products: [
+          { rowNum: 2, name: "HDD 2TB", qtd: 960, price: 230.00 },
+          { rowNum: 3, name: "MICRO SD", qtd: 400, price: 42.00 },
+          { rowNum: 4, name: "PENDRIVE", qtd: 63, price: 32.00 },
+          { rowNum: 5, name: "SSD 240G", qtd: 369, price: 250.00 }
+        ],
+        expectedAmplitude: 897,
+        expectedMedia: 131.00
+      },
+
+      // Questão 9 (0,25 pt)
+      {
+        id: "q9",
+        origNum: "9",
+        type: "mcq",
+        weight: 0.25,
+        title: "9 - De acordo com a fórmula =SE(MOD(4;2)=0; 7+3; 5-2), qual valor será retornado?",
+        options: [
+          "10",
+          "3",
+          "7+3",
+          "5-3"
+        ],
+        correct: 0
+      },
+
+      // Questão 10 (0,25 pt)
+      {
+        id: "q10",
+        origNum: "10",
+        type: "mcq",
+        weight: 0.25,
+        title: '10 - Indique a função escrita de forma correta para obter como resultado: "13 Anos"',
+        options: [
+          '=DATADIF(B108;HOJE();"Y")&" Anos"',
+          '=DATADIF(B108;HOJE();Y) & "Anos"',
+          '=DATADIF(B108;HOJE();"YM") & "Anos"',
+          '=DATADIF(B108;HOJE();"MD") & "Anos"'
+        ],
+        correct: 0
+      },
+
+      // Questão 11 (1,50 pts)
+      {
+        id: "q11",
+        origNum: "11",
+        type: "sheet_q11",
+        weight: 1.50,
+        title: "11 - Calcule o Salário Reajustado usando fórmula (clique nas células, use F4 para travar $B$1 e arraste a alça verde até D5):",
+        employees: [
+          { rowNum: 3, name: "ZEUS DO OLIMPO", cod: "112053", salary: 2525.00, expected: 2777.50 },
+          { rowNum: 4, name: "ATENA KATARINA", cod: "112058", salary: 4133.00, expected: 4546.30 },
+          { rowNum: 5, name: "DIANA PRICE", cod: "114458", salary: 3050.00, expected: 3355.00 }
+        ]
+      },
+
+      // Questão 12 (0,15 pt)
+      {
+        id: "q12",
+        origNum: "12",
+        type: "mcq",
+        weight: 0.15,
+        title: "12 - Indique o resultado exato da fórmula =5+3+2*5 no Excel:",
+        options: [
+          "50",
+          "18",
+          "35",
+          "26"
+        ],
+        correct: 1
+      },
+
+      // Questão 13 (0,15 pt)
+      {
+        id: "q13",
+        origNum: "13",
+        type: "mcq",
+        weight: 0.15,
+        title: "13 - Qual das figuras abaixo está com a posição correta do fluxo das setas do fluxograma?",
+        visual: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2 max-w-xl mx-auto">
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-center">
+              <p class="font-bold text-xs mb-2">Figura A</p>
+              <svg class="w-full h-36" viewBox="0 0 220 140" fill="none">
+                <polygon points="65,10 155,5 155,38 65,38" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="110" y="25" fill="white" font-size="8" font-weight="bold" text-anchor="middle">ENTRADA MANUAL</text>
+                <line x1="110" y1="38" x2="110" y2="56" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="106,54 114,54 110,60" fill="#1D4ED8"/>
+                <polygon points="110,62 162,92 110,122 58,92" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="110" y="90" fill="white" font-size="8" font-weight="bold" text-anchor="middle">TOMADA DE</text>
+                <text x="110" y="100" fill="white" font-size="8" font-weight="bold" text-anchor="middle">DECISÃO</text>
+                <line x1="20" y1="92" x2="52" y2="92" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="50,88 50,96 57,92" fill="#1D4ED8"/>
+                <text x="35" y="84" fill="#1E293B" font-size="9" font-weight="bold" text-anchor="middle">SIM</text>
+                <line x1="200" y1="92" x2="168" y2="92" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="170,88 170,96 163,92" fill="#1D4ED8"/>
+                <text x="185" y="84" fill="#1E293B" font-size="9" font-weight="bold" text-anchor="middle">NÃO</text>
+              </svg>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-center">
+              <p class="font-bold text-xs mb-2">Figura B</p>
+              <svg class="w-full h-36" viewBox="0 0 220 140" fill="none">
+                <polygon points="65,10 155,5 155,38 65,38" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="110" y="25" fill="white" font-size="8" font-weight="bold" text-anchor="middle">ENTRADA MANUAL</text>
+                <line x1="110" y1="38" x2="110" y2="56" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="106,54 114,54 110,60" fill="#1D4ED8"/>
+                <polygon points="110,62 162,92 110,122 58,92" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="110" y="90" fill="white" font-size="8" font-weight="bold" text-anchor="middle">TOMADA DE</text>
+                <text x="110" y="100" fill="white" font-size="8" font-weight="bold" text-anchor="middle">DECISÃO</text>
+                <line x1="58" y1="92" x2="24" y2="92" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="26,88 26,96 19,92" fill="#1D4ED8"/>
+                <text x="38" y="84" fill="#1E293B" font-size="9" font-weight="bold" text-anchor="middle">SIM</text>
+                <line x1="162" y1="92" x2="196" y2="92" stroke="#1D4ED8" stroke-width="2"/>
+                <polygon points="194,88 194,96 201,92" fill="#1D4ED8"/>
+                <text x="182" y="84" fill="#1E293B" font-size="9" font-weight="bold" text-anchor="middle">NÃO</text>
+              </svg>
+            </div>
+          </div>`,
+        options: [
+          "Figura A",
+          "Figura B"
+        ],
+        correct: 1
+      },
+
+      // Questão 14 (0,15 pt)
+      {
+        id: "q14",
+        origNum: "14",
+        type: "mcq",
+        weight: 0.15,
+        title: "14 - Qual fórmula do Excel mostra somente a data atual do sistema (sem a hora)?",
+        options: [
+          "=HOJE()",
+          "=AGORA()",
+          "=DIATRABALHO()"
+        ],
+        correct: 0
+      },
+
+      // Questão 15 (1,10 pts)
+      {
+        id: "q15",
+        origNum: "15",
+        type: "sheet_q15",
+        weight: 1.10,
+        title: "15 - Usando =PROCV(...) na Tabela de Contribuição INSS abaixo, encontre a Alíquota (%) em B9 (selecione a matriz com o mouse e use F4 para travar), arraste até B11 e faça =SOMA(...) em B12:",
+        subtitle: "Importante executar a soma no campo B12 para ganhar a nota.",
+        inssTable: [
+          { rowNum: 3, de: 0.00, ate: 1621.00, aliq: 7.5, faixa: "R$ 121,58", ded: "-" },
+          { rowNum: 4, de: 1621.01, ate: 2902.84, aliq: 9.0, faixa: "R$ 115,37", ded: "R$ 24,32" },
+          { rowNum: 5, de: 2902.85, ate: 4354.27, aliq: 12.0, faixa: "R$ 174,17", ded: "R$ 111,40" },
+          { rowNum: 6, de: 4354.28, ate: 8475.55, aliq: 14.0, faixa: "R$ 576,98", ded: "R$ 198,49" }
+        ],
+        salaries: [
+          { rowNum: 9, rawVal: 5189.82, value: "R$ 5.189,82", expectedAliq: 14.0 },
+          { rowNum: 10, rawVal: 2532.15, value: "R$ 2.532,15", expectedAliq: 9.0 },
+          { rowNum: 11, rawVal: 1960.45, value: "R$ 1.960,45", expectedAliq: 9.0 }
+        ],
+        expectedSum: 32.0
+      }
+    ];
+
+    // =========================================================================
+    // EMBARALHAMENTO DE QUESTÕES E ALTERNATIVAS (A, B, C, D)
+    // =========================================================================
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function prepareQuestionsForStudent(rawList) {
+      const shuffledQuestions = shuffleArray(rawList);
+      return shuffledQuestions.map(q => {
+        if (q.type !== "mcq" || !Array.isArray(q.options)) {
+          return { ...q };
+        }
+        const mappedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correct
+        }));
+        const shuffledOptions = shuffleArray(mappedOptions);
+        return {
+          ...q,
+          options: shuffledOptions.map(o => o.text),
+          correct: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
+    // =========================================================================
+    // MOTOR DE PLANILHA EXCEL REAL:
+    // - Clique e arraste com o mouse para selecionar células/matrizes
+    // - Tecla F4 para alternar referência absoluta ($B$3)
+    // - Avaliador de fórmulas (=SOMA, =PROCV, =MÉDIA, =MÁXIMO, =MÍNIMO)
+    // - Alça de preenchimento (arrastar para baixo)
+    // =========================================================================
+    function formatBRL(val) {
+      if (isNaN(val)) return "#VALOR!";
+      return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatPercent(val) {
+      if (isNaN(val)) return "#VALOR!";
+      return val.toFixed(1).replace(".", ",") + "%";
+    }
+
+    function parseNumericInput(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      let str = String(raw).trim().toUpperCase();
+      if (!str) return NaN;
+      str = str.replace(/R\$/g, "").replace(/%/g, "").replace(/\s+/g, "");
+      if (str.includes(",") && str.includes(".")) {
+        str = str.replace(/\./g, "").replace(",", ".");
+      } else if (str.includes(",")) {
+        str = str.replace(",", ".");
+      }
+      const num = parseFloat(str);
+      return isNaN(num) ? NaN : num;
+    }
+
+    function isClose(a, b, tolerance = 0.05) {
+      if (isNaN(a) || isNaN(b)) return false;
+      return Math.abs(a - b) <= tolerance;
+    }
+
+    function shiftFormulaRows(formula, deltaRow) {
+      if (!formula || !formula.startsWith("=")) return formula;
+      return formula.replace(/(\$?)([A-Z]+)(\$?)(\d+)/gi, (match, dollarCol, col, dollarRow, rowStr) => {
+        if (dollarRow === "$") {
+          return `${dollarCol}${col.toUpperCase()}$${rowStr}`;
+        }
+        const newRow = Math.max(1, parseInt(rowStr, 10) + deltaRow);
+        return `${dollarCol}${col.toUpperCase()}${newRow}`;
+      });
+    }
+
+    function cycleAbsoluteReference(token) {
+      const m = token.match(/^(\$?)([A-Z]+)(\$?)(\d+)$/i);
+      if (!m) return token;
+      const dCol = m[1] === "$";
+      const col = m[2].toUpperCase();
+      const dRow = m[3] === "$";
+      const row = m[4];
+
+      if (!dCol && !dRow) return `$${col}$${row}`;
+      if (dCol && dRow) return `${col}$${row}`;
+      if (!dCol && dRow) return `$${col}${row}`;
+      return `${col}${row}`;
+    }
+
+    function handleF4KeyPress(inp, wrapper) {
+      const val = inp.value;
+      if (!val.startsWith("=")) return;
+      const cursor = inp.selectionStart || val.length;
+      const before = val.slice(0, cursor);
+      const after = val.slice(cursor);
+
+      const refMatch = before.match(/(\$?[A-Z]+\$?\d+(?::\$?[A-Z]+\$?\d+)?)$/i);
+      if (refMatch) {
+        const fullRef = refMatch[1];
+        const toggled = fullRef.split(":").map(part => cycleAbsoluteReference(part)).join(":");
+        const newBefore = before.slice(0, before.length - fullRef.length) + toggled;
+        inp.value = newBefore + after;
+        inp.dataset.formula = inp.value;
+        inp.setSelectionRange(newBefore.length, newBefore.length);
+        updateFxBar(wrapper, inp.dataset.cell || "", inp.value);
+      }
+    }
+
+    function coordToPos(coord) {
+      const m = coord.replace(/\$/g, "").match(/^([A-Z]+)(\d+)$/i);
+      if (!m) return null;
+      const colIdx = m[1].toUpperCase().charCodeAt(0) - 65;
+      const row = parseInt(m[2], 10);
+      return { colIdx, row };
+    }
+
+    function posToCoord(colIdx, row) {
+      const letter = String.fromCharCode(65 + colIdx);
+      return `${letter}${row}`;
+    }
+
+    function buildRangeString(startCoord, endCoord) {
+      if (startCoord === endCoord) return startCoord;
+      const p1 = coordToPos(startCoord);
+      const p2 = coordToPos(endCoord);
+      if (!p1 || !p2) return startCoord;
+      const minC = Math.min(p1.colIdx, p2.colIdx);
+      const maxC = Math.max(p1.colIdx, p2.colIdx);
+      const minR = Math.min(p1.row, p2.row);
+      const maxR = Math.max(p1.row, p2.row);
+      return `${posToCoord(minC, minR)}:${posToCoord(maxC, maxR)}`;
+    }
+
+    function enableExcelMousePointing(wrapper, onRecalculate) {
+      let activeFormulaInput = null;
+      let isSelectingRange = false;
+      let rangeStartCoord = null;
+      let insertStartPos = 0;
+      let insertEndPos = 0;
+
+      wrapper.querySelectorAll(".xl-input").forEach(inp => {
+        inp.addEventListener("focus", () => {
+          activeFormulaInput = inp;
+        });
+
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "F4") {
+            e.preventDefault();
+            handleF4KeyPress(inp, wrapper);
+          }
+        });
+      });
+
+      const clearRangeHighlight = () => {
+        wrapper.querySelectorAll(".xl-ref-selected").forEach(el => el.classList.remove("xl-ref-selected"));
+      };
+
+      const highlightRange = (c1, c2) => {
+        clearRangeHighlight();
+        const p1 = coordToPos(c1);
+        const p2 = coordToPos(c2);
+        if (!p1 || !p2) return;
+        const minC = Math.min(p1.colIdx, p2.colIdx);
+        const maxC = Math.max(p1.colIdx, p2.colIdx);
+        const minR = Math.min(p1.row, p2.row);
+        const maxR = Math.max(p1.row, p2.row);
+
+        wrapper.querySelectorAll("[data-coord]").forEach(el => {
+          const p = coordToPos(el.dataset.coord);
+          if (p && p.colIdx >= minC && p.colIdx <= maxC && p.row >= minR && p.row <= maxR) {
+            el.classList.add("xl-ref-selected");
+          }
+        });
+      };
+
+      const insertRefIntoActiveInput = (refStr) => {
+        if (!activeFormulaInput) return;
+        const val = activeFormulaInput.value;
+        const newVal = val.slice(0, insertStartPos) + refStr + val.slice(insertEndPos);
+        activeFormulaInput.value = newVal;
+        activeFormulaInput.dataset.formula = newVal;
+        insertEndPos = insertStartPos + refStr.length;
+        activeFormulaInput.focus();
+        activeFormulaInput.setSelectionRange(insertEndPos, insertEndPos);
+        updateFxBar(wrapper, activeFormulaInput.dataset.cell || "", newVal);
+        const box = activeFormulaInput.closest(".xl-cell-box");
+        if (box) box.classList.add("show-handle");
+      };
+
+      wrapper.querySelectorAll("[data-coord]").forEach(cellEl => {
+        cellEl.addEventListener("mousedown", (e) => {
+          if (e.target.classList.contains("xl-fill-handle")) return;
+          if (!activeFormulaInput) return;
+
+          const currentVal = activeFormulaInput.value.trim();
+          const clickedCoord = cellEl.dataset.coord;
+
+          if (currentVal.startsWith("=") && clickedCoord !== activeFormulaInput.dataset.cell) {
+            const cursor = activeFormulaInput.selectionStart ?? activeFormulaInput.value.length;
+            const textBefore = activeFormulaInput.value.slice(0, cursor);
+            if (/[=+\-*/(;:\s]$/.test(textBefore)) {
+              e.preventDefault();
+              e.stopPropagation();
+              isSelectingRange = true;
+              rangeStartCoord = clickedCoord;
+              insertStartPos = cursor;
+              insertEndPos = cursor;
+              highlightRange(clickedCoord, clickedCoord);
+              insertRefIntoActiveInput(clickedCoord);
+            }
+          }
+        });
+
+        cellEl.addEventListener("mouseenter", () => {
+          if (isSelectingRange && rangeStartCoord && activeFormulaInput) {
+            const hoverCoord = cellEl.dataset.coord;
+            const rangeStr = buildRangeString(rangeStartCoord, hoverCoord);
+            highlightRange(rangeStartCoord, hoverCoord);
+            insertRefIntoActiveInput(rangeStr);
+          }
+        });
+      });
+
+      document.addEventListener("mouseup", () => {
+        if (isSelectingRange) {
+          isSelectingRange = false;
+          rangeStartCoord = null;
+          setTimeout(clearRangeHighlight, 450);
+        }
+      });
+    }
+
+    function evaluateExcelFormula(formulaOrVal, cellMap, formatType = "brl", procvLookupFn = null) {
+      if (formulaOrVal === null || formulaOrVal === undefined) return { num: NaN, display: "", formula: "" };
+      const raw = String(formulaOrVal).trim();
+      if (!raw) return { num: NaN, display: "", formula: "" };
+
+      if (!raw.startsWith("=")) {
+        const num = parseNumericInput(raw);
+        if (isNaN(num)) return { num: NaN, display: raw, formula: raw };
+        let disp = String(num);
+        if (formatType === "brl") disp = formatBRL(num);
+        else if (formatType === "percent") disp = formatPercent(num);
+        else if (formatType === "int") disp = Math.round(num).toString();
+        return { num, display: disp, formula: raw };
+      }
+
+      try {
+        let expr = raw.substring(1).trim().toUpperCase();
+
+        const procvMatch = expr.match(/^PROCV\(([^;]+);([^;]+);(\d+)(?:;[^)]+)?\)$/);
+        if (procvMatch && procvLookupFn) {
+          const lookupRef = procvMatch[1].replace(/\$/g, "").trim();
+          const colIdx = parseInt(procvMatch[3], 10);
+          const lookupVal = cellMap[lookupRef] !== undefined ? cellMap[lookupRef] : parseNumericInput(lookupRef);
+          const res = procvLookupFn(lookupVal, colIdx);
+          if (!isNaN(res)) {
+            return {
+              num: res,
+              display: formatType === "percent" ? formatPercent(res) : formatBRL(res),
+              formula: raw
+            };
+          }
+          return { num: NaN, display: "#N/D", formula: raw };
+        }
+
+        expr = expr.replace(/SOMA\(([^)]+)\)/g, (_, args) => {
+          const vals = expandRangeArgs(args, cellMap);
+          const sum = vals.reduce((acc, v) => acc + (isNaN(v) ? 0 : v), 0);
+          return `(${sum})`;
+        });
+
+        expr = expr.replace(/M[ÉE]DIA\(([^)]+)\)/g, (_, args) => {
+          const vals = expandRangeArgs(args, cellMap).filter(v => !isNaN(v));
+          if (vals.length === 0) return "NaN";
+          return `(${vals.reduce((a, b) => a + b, 0) / vals.length})`;
+        });
+
+        expr = expr.replace(/M[ÁA]XIMO\(([^)]+)\)/g, (_, args) => {
+          const vals = expandRangeArgs(args, cellMap).filter(v => !isNaN(v));
+          return vals.length ? `(${Math.max(...vals)})` : "NaN";
+        });
+
+        expr = expr.replace(/M[ÍI]NIMO\(([^)]+)\)/g, (_, args) => {
+          const vals = expandRangeArgs(args, cellMap).filter(v => !isNaN(v));
+          return vals.length ? `(${Math.min(...vals)})` : "NaN";
+        });
+
+        expr = expr.replace(/\$?([A-Z]+)\$?(\d+)/g, (match, col, row) => {
+          const key = `${col}${row}`;
+          if (cellMap[key] !== undefined && !isNaN(cellMap[key])) {
+            return `(${cellMap[key]})`;
+          }
+          return "0";
+        });
+
+        expr = expr.replace(/(\d+(?:[.,]\d+)?)%/g, (_, n) => `(${n.replace(",", ".")}/100)`);
+        expr = expr.replace(/,/g, ".");
+
+        if (/^[0-9+\-*/().\s]+$/.test(expr)) {
+          const result = Function(`"use strict"; return (${expr})`)();
+          if (typeof result === "number" && isFinite(result)) {
+            let disp = String(result);
+            if (formatType === "brl") disp = formatBRL(result);
+            else if (formatType === "percent") disp = formatPercent(result);
+            else if (formatType === "int") disp = Math.round(result).toString();
+            return { num: result, display: disp, formula: raw };
+          }
+        }
+      } catch (e) {
+        return { num: NaN, display: "#ERRO!", formula: raw };
+      }
+      return { num: NaN, display: "#NOME?", formula: raw };
+    }
+
+    function expandRangeArgs(argsStr, cellMap) {
+      const parts = argsStr.split(";");
+      const results = [];
+      parts.forEach(part => {
+        const clean = part.replace(/\$/g, "").trim();
+        if (clean.includes(":")) {
+          const [start, end] = clean.split(":");
+          const p1 = coordToPos(start);
+          const p2 = coordToPos(end);
+          if (p1 && p2) {
+            const minC = Math.min(p1.colIdx, p2.colIdx);
+            const maxC = Math.max(p1.colIdx, p2.colIdx);
+            const minR = Math.min(p1.row, p2.row);
+            const maxR = Math.max(p1.row, p2.row);
+            for (let c = minC; c <= maxC; c++) {
+              for (let r = minR; r <= maxR; r++) {
+                const v = cellMap[posToCoord(c, r)];
+                results.push(v !== undefined ? v : 0);
+              }
+            }
+          }
+        } else if (cellMap[clean] !== undefined) {
+          results.push(cellMap[clean]);
+        } else {
+          results.push(parseNumericInput(clean));
+        }
+      });
+      return results;
+    }
+
+    // =========================================================================
+    // SISTEMA DE ARRASTAR ALÇA DE PREENCHIMENTO (FILL HANDLE) POR COLUNA
+    // =========================================================================
+    function attachColumnFillHandle(containerEl, inputsNodeList, onRecalculate) {
+      const inputs = Array.from(inputsNodeList);
+      let draggingFromIdx = null;
+      let dragTargetIdx = null;
+
+      inputs.forEach((inp, idx) => {
+        const box = inp.closest(".xl-cell-box");
+        const handle = box ? box.querySelector(".xl-fill-handle") : null;
+
+        inp.addEventListener("focus", () => {
+          const savedFormula = inp.dataset.formula || "";
+          inp.value = savedFormula;
+          updateFxBar(containerEl, inp.dataset.cell || "", savedFormula);
+          inputs.forEach(other => other.closest(".xl-cell-box")?.classList.remove("show-handle"));
+          if (box) box.classList.add("show-handle");
+        });
+
+        inp.addEventListener("input", () => {
+          inp.dataset.formula = inp.value;
+          updateFxBar(containerEl, inp.dataset.cell || "", inp.value);
+          if (box && inp.value.trim() !== "") box.classList.add("show-handle");
+        });
+
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            inp.blur();
+            if (idx + 1 < inputs.length) {
+              inputs[idx + 1].focus();
+            }
+          }
+        });
+
+        inp.addEventListener("blur", () => {
+          inp.dataset.formula = inp.value.trim();
+          onRecalculate();
+        });
+
+        if (handle) {
+          handle.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            draggingFromIdx = idx;
+            dragTargetIdx = idx;
+          });
+
+          handle.addEventListener("dblclick", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const baseFormula = inp.dataset.formula || inp.value.trim();
+            if (!baseFormula) return;
+            for (let target = idx + 1; target < inputs.length; target++) {
+              const shifted = shiftFormulaRows(baseFormula, target - idx);
+              inputs[target].dataset.formula = shifted;
+              inputs[target].value = shifted;
+            }
+            onRecalculate();
+          });
+        }
+
+        inp.addEventListener("mouseenter", () => {
+          if (draggingFromIdx !== null && idx >= draggingFromIdx) {
+            dragTargetIdx = idx;
+            inputs.forEach((el, k) => {
+              if (k > draggingFromIdx && k <= dragTargetIdx) el.classList.add("xl-drag-highlight");
+              else el.classList.remove("xl-drag-highlight");
+            });
+          }
+        });
+      });
+
+      document.addEventListener("mouseup", () => {
+        if (draggingFromIdx !== null) {
+          const sourceInp = inputs[draggingFromIdx];
+          const baseFormula = sourceInp.dataset.formula || sourceInp.value.trim();
+          if (baseFormula && dragTargetIdx !== null && dragTargetIdx > draggingFromIdx) {
+            for (let target = draggingFromIdx + 1; target <= dragTargetIdx; target++) {
+              const shifted = shiftFormulaRows(baseFormula, target - draggingFromIdx);
+              inputs[target].dataset.formula = shifted;
+              inputs[target].value = shifted;
+            }
+            onRecalculate();
+          }
+          inputs.forEach(el => el.classList.remove("xl-drag-highlight"));
+          draggingFromIdx = null;
+          dragTargetIdx = null;
+        }
+      });
+    }
+
+    function updateFxBar(containerEl, cellCoord, formulaText) {
+      const coordBadge = containerEl.querySelector(".fx-cell-coord");
+      const formulaDisplay = containerEl.querySelector(".fx-formula-text");
+      if (coordBadge) coordBadge.textContent = cellCoord || "A1";
+      if (formulaDisplay) formulaDisplay.textContent = formulaText || "";
+    }
+
+    function applyEvaluatedDisplayToInput(inp, evalObj) {
+      if (document.activeElement === inp) return;
+      if (!inp.dataset.formula) {
+        inp.value = "";
+        inp.classList.remove("xl-has-value", "xl-error-val");
+        return;
+      }
+      inp.value = evalObj.display;
+      inp.classList.add("xl-has-value");
+      if (isNaN(evalObj.num)) inp.classList.add("xl-error-val");
+      else inp.classList.remove("xl-error-val");
+    }
+
+    // =========================================================================
+    // TELA 1: LOGIN E INÍCIO DA PROVA
+    // =========================================================================
+    const pwdInput = document.getElementById("exam-password");
+    const pwdError = document.getElementById("password-error");
+    const studentFields = document.getElementById("student-fields");
+    const nameInput = document.getElementById("student-name");
+    const classSelect = document.getElementById("student-class");
+    const formError = document.getElementById("login-form-error");
+    const btnStart = document.getElementById("btn-start-exam");
+
+    pwdInput.addEventListener("input", () => {
+      if (pwdInput.value.trim() === EXAM_PASSWORD) {
+        pwdError.classList.add("hidden");
+        studentFields.classList.remove("hidden");
+        btnStart.querySelector("span").textContent = "Iniciar Avaliação Agora (Tela Cheia)";
+      } else {
+        studentFields.classList.add("hidden");
+        btnStart.querySelector("span").textContent = "Verificar Senha e Iniciar Prova";
+      }
+    });
+
+    btnStart.addEventListener("click", () => {
+      const pwd = pwdInput.value.trim();
+      if (pwd !== EXAM_PASSWORD) {
+        pwdError.classList.remove("hidden");
+        pwdInput.focus();
+        return;
+      }
+
+      pwdError.classList.add("hidden");
+      studentFields.classList.remove("hidden");
+
+      const sName = nameInput.value.trim();
+      const sClass = classSelect.value;
+
+      if (sName.length < 3 || !sClass) {
+        formError.classList.remove("hidden");
+        return;
+      }
+
+      formError.classList.add("hidden");
+      state.studentName = sName;
+      state.studentClass = sClass;
+      state.questions = prepareQuestionsForStudent(RAW_QUESTIONS);
+      state.currentIndex = 0;
+
+      enterFullscreenSafe();
+
+      document.getElementById("header-student-name").textContent = state.studentName;
+      document.getElementById("header-student-class").textContent = state.studentClass;
+      const timerWrapper = document.getElementById("timer-wrapper");
+      timerWrapper.classList.remove("hidden");
+      timerWrapper.classList.add("flex");
+
+      document.getElementById("screen-login").classList.add("hidden");
+      document.getElementById("screen-exam").classList.remove("hidden");
+
+      startTimer();
+      renderCurrentQuestion();
+    });
+
+    // =========================================================================
+    // CRONÔMETRO DE 70 MINUTOS
+    // =========================================================================
+    function startTimer() {
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        state.timeRemaining--;
+        updateTimerUI();
+
+        if (state.timeRemaining <= 0) {
+          clearInterval(state.timerInterval);
+          state.finishedByTimeout = true;
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, state.timeRemaining) / 60);
+      const secs = Math.max(0, state.timeRemaining) % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      document.getElementById("timer-display").textContent = formatted;
+
+      const timerBox = document.getElementById("timer-box");
+      if (state.timeRemaining <= 300) {
+        timerBox.classList.remove("bg-[#156082]");
+        timerBox.classList.add("timer-pulse");
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS QUESTÕES
+    // =========================================================================
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const numDisplay = state.currentIndex + 1;
+
+      document.getElementById("progress-label").textContent = `Questão ${numDisplay} de ${total}`;
+      document.getElementById("question-weight-badge").textContent = `Valor: ${q.weight.toFixed(2).replace(".", ",")} pt`;
+      document.getElementById("progress-bar").style.width = `${(numDisplay / total) * 100}%`;
+
+      const nextBtn = document.getElementById("btn-next-question");
+      const nextBtnText = document.getElementById("btn-next-text");
+      nextBtn.disabled = true;
+      nextBtnText.textContent = numDisplay === total ? "Finalizar e Enviar Prova" : "Próxima Questão";
+
+      const container = document.getElementById("question-content");
+      container.innerHTML = "";
+
+      const headerDiv = document.createElement("div");
+      headerDiv.innerHTML = `
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800 leading-snug">${q.title}</h3>
+        ${q.subtitle ? `<p class="text-xs sm:text-sm text-red-600 font-medium mt-1">${q.subtitle}</p>` : ""}
+        ${q.visual ? `<div class="mt-4">${q.visual}</div>` : ""}
+      `;
+      container.appendChild(headerDiv);
+
+      if (q.type === "mcq") renderMCQ(q, container);
+      else if (q.type === "sheet_q7") renderSheetQ7(q, container);
+      else if (q.type === "sheet_q8") renderSheetQ8(q, container);
+      else if (q.type === "sheet_q11") renderSheetQ11(q, container);
+      else if (q.type === "sheet_q15") renderSheetQ15(q, container);
+    }
+
+    // --- TIPO 1: MÚLTIPLA ESCOLHA ---
+    function renderMCQ(q, container) {
+      const list = document.createElement("div");
+      list.className = "space-y-3 mt-4";
+
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card w-full text-left p-4 rounded-xl flex items-center gap-3.5 bg-white";
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-[#156082] font-bold flex items-center justify-center shrink-0 border border-slate-200">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base text-gray-800">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          list.querySelectorAll(".option-card").forEach(el => el.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.answers[q.id] = idx;
+          document.getElementById("btn-next-question").disabled = false;
+        });
+
+        list.appendChild(btn);
+      });
+
+      container.appendChild(list);
+    }
+
+    // --- TIPO 2: PLANILHA QUESTÃO 7 ---
+    function renderSheetQ7(q, container) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-0";
+      wrapper.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 mb-3">
+          <strong>Atalhos do Excel:</strong> Digite <code>=</code> e <strong>clique/arraste</strong> nas células (inclusive dentro de <code>=SOMA(...)</code>). Use <strong>F4</strong> para travar (<code>$C$7</code>), aperte <strong>Enter</strong> e arraste a <strong>alça verde</strong>!
+        </div>
+
+        <div class="fx-bar">
+          <span class="fx-cell-coord bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#156082] min-w-[46px] text-center">D3</span>
+          <span class="text-slate-400 font-bold italic">fx</span>
+          <span class="fx-formula-text text-slate-700 truncate"></span>
+        </div>
+
+        <div class="excel-wrapper rounded-t-none">
+          <div class="min-w-[740px]">
+            <div class="grid" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+              <div class="excel-col-header bg-slate-300"></div>
+              <div class="excel-col-header">A</div>
+              <div class="excel-col-header">B</div>
+              <div class="excel-col-header">C</div>
+              <div class="excel-col-header">D</div>
+              <div class="excel-col-header">E</div>
+              <div class="excel-col-header">F</div>
+            </div>
+
+            <div class="grid bg-slate-50 text-xs font-semibold" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+              <div class="excel-row-num">1</div>
+              <div class="sheet-cell font-bold text-slate-700" data-coord="A1">DATA</div>
+              <div class="sheet-cell font-mono-code" data-coord="B1">25/12/2012</div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+            </div>
+
+            <div class="grid sheet-header" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+              <div class="excel-row-num">2</div>
+              <div class="sheet-cell">PRODUTO</div>
+              <div class="sheet-cell">ITENS</div>
+              <div class="sheet-cell">VR. UNIT. COMPRA</div>
+              <div class="sheet-cell">TOTAL COMPRA</div>
+              <div class="sheet-cell">PREÇO REVENDA</div>
+              <div class="sheet-cell">TOTAL REVENDA</div>
+            </div>
+
+            ${q.rows.map((r, i) => `
+              <div class="grid bg-white text-sm" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+                <div class="excel-row-num">${r.rowNum}</div>
+                <div class="sheet-cell font-semibold text-gray-800 xl-ref-target" data-coord="A${r.rowNum}">${r.name}</div>
+                <div class="sheet-cell font-mono-code xl-ref-target" data-coord="B${r.rowNum}">${r.qtd}</div>
+                <div class="sheet-cell font-mono-code xl-ref-target" data-coord="C${r.rowNum}">${formatBRL(r.unit)}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="D${r.rowNum}">
+                  <div class="xl-cell-box">
+                    <input type="text" data-cell="D${r.rowNum}" data-row="${i}" class="xl-input q7-col-d" />
+                    <div class="xl-fill-handle" title="Arraste para baixo"></div>
+                  </div>
+                </div>
+                <div class="sheet-cell xl-ref-target" data-coord="E${r.rowNum}">
+                  <div class="xl-cell-box">
+                    <input type="text" data-cell="E${r.rowNum}" data-row="${i}" class="xl-input q7-col-e" />
+                    <div class="xl-fill-handle" title="Arraste para baixo"></div>
+                  </div>
+                </div>
+                <div class="sheet-cell xl-ref-target" data-coord="F${r.rowNum}">
+                  <div class="xl-cell-box">
+                    <input type="text" data-cell="F${r.rowNum}" data-row="${i}" class="xl-input q7-col-f" />
+                    <div class="xl-fill-handle" title="Arraste para baixo"></div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+
+            <div class="grid bg-amber-50/70 text-sm" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+              <div class="excel-row-num">7</div>
+              <div class="sheet-cell font-bold text-amber-900">Margem Lucro</div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell font-mono-code font-bold text-[#156082] xl-ref-target" data-coord="C7">20%</div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+            </div>
+
+            <div class="grid bg-slate-100 font-bold text-sm text-gray-900" style="grid-template-columns: 42px 1.2fr 0.8fr 1.1fr 1.2fr 1.2fr 1.2fr;">
+              <div class="excel-row-num">8</div>
+              <div class="sheet-cell uppercase text-[#156082]">TOTAL GERAL</div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell" data-coord="D8">
+                <div class="xl-cell-box">
+                  <input type="text" data-cell="D8" id="q7-d8" class="xl-input" />
+                </div>
+              </div>
+              <div class="sheet-cell bg-slate-200/60"></div>
+              <div class="sheet-cell" data-coord="F8">
+                <div class="xl-cell-box">
+                  <input type="text" data-cell="F8" id="q7-f8" class="xl-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+
+      const colD = wrapper.querySelectorAll(".q7-col-d");
+      const colE = wrapper.querySelectorAll(".q7-col-e");
+      const colF = wrapper.querySelectorAll(".q7-col-f");
+      const inpD8 = document.getElementById("q7-d8");
+      const inpF8 = document.getElementById("q7-f8");
+
+      const recalculateQ7 = () => {
+        const cellMap = { C7: 0.20 };
+        q.rows.forEach(r => {
+          cellMap[`B${r.rowNum}`] = r.qtd;
+          cellMap[`C${r.rowNum}`] = r.unit;
+        });
+
+        let filledCount = 0;
+
+        colD.forEach((inp, i) => {
+          const rNum = q.rows[i].rowNum;
+          const f = inp.dataset.formula || "";
+          if (f) filledCount++;
+          const res = evaluateExcelFormula(f, cellMap, "brl");
+          cellMap[`D${rNum}`] = res.num;
+          applyEvaluatedDisplayToInput(inp, res);
+        });
+
+        colE.forEach((inp, i) => {
+          const rNum = q.rows[i].rowNum;
+          const f = inp.dataset.formula || "";
+          if (f) filledCount++;
+          const res = evaluateExcelFormula(f, cellMap, "brl");
+          cellMap[`E${rNum}`] = res.num;
+          applyEvaluatedDisplayToInput(inp, res);
+        });
+
+        colF.forEach((inp, i) => {
+          const rNum = q.rows[i].rowNum;
+          const f = inp.dataset.formula || "";
+          if (f) filledCount++;
+          const res = evaluateExcelFormula(f, cellMap, "brl");
+          cellMap[`F${rNum}`] = res.num;
+          applyEvaluatedDisplayToInput(inp, res);
+        });
+
+        const fD8 = inpD8.dataset.formula || "";
+        const fF8 = inpF8.dataset.formula || "";
+        if (fD8) filledCount++;
+        if (fF8) filledCount++;
+
+        const resD8 = evaluateExcelFormula(fD8, cellMap, "brl");
+        const resF8 = evaluateExcelFormula(fF8, cellMap, "brl");
+        applyEvaluatedDisplayToInput(inpD8, resD8);
+        applyEvaluatedDisplayToInput(inpF8, resF8);
+
+        state.answers[q.id] = {
+          d8Num: resD8.num,
+          d8Formula: fD8,
+          f8Num: resF8.num,
+          f8Formula: fF8,
+          cellMap
+        };
+
+        document.getElementById("btn-next-question").disabled = filledCount < 6;
+      };
+
+      enableExcelMousePointing(wrapper, recalculateQ7);
+      attachColumnFillHandle(wrapper, colD, recalculateQ7);
+      attachColumnFillHandle(wrapper, colE, recalculateQ7);
+      attachColumnFillHandle(wrapper, colF, recalculateQ7);
+      attachColumnFillHandle(wrapper, [inpD8], recalculateQ7);
+      attachColumnFillHandle(wrapper, [inpF8], recalculateQ7);
+    }
+
+    // --- TIPO 3: PLANILHA QUESTÃO 8 ---
+    function renderSheetQ8(q, container) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-5";
+      wrapper.innerHTML = `
+        <div class="max-w-2xl mx-auto">
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 mb-3">
+            <strong>Dica:</strong> Digite <code>=</code> e clique nas células da tabela acima (ex: <code>=B2-B4</code> ou <code>=MÉDIA(C2;C4)</code>) e pressione <strong>Enter</strong>.
+          </div>
+          <div class="fx-bar">
+            <span class="fx-cell-coord bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#156082] min-w-[46px] text-center">C7</span>
+            <span class="text-slate-400 font-bold italic">fx</span>
+            <span class="fx-formula-text text-slate-700 truncate"></span>
+          </div>
+          <div class="excel-wrapper rounded-t-none">
+            <div class="grid" style="grid-template-columns: 42px 1.4fr 1fr 1.2fr;">
+              <div class="excel-col-header bg-slate-300"></div>
+              <div class="excel-col-header">A</div>
+              <div class="excel-col-header">B</div>
+              <div class="excel-col-header">C</div>
+            </div>
+            <div class="grid sheet-header" style="grid-template-columns: 42px 1.4fr 1fr 1.2fr;">
+              <div class="excel-row-num">1</div>
+              <div class="sheet-cell">PRODUTO</div>
+              <div class="sheet-cell">QUANT.</div>
+              <div class="sheet-cell">PREÇO REVENDA</div>
+            </div>
+            ${q.products.map(p => `
+              <div class="grid bg-white" style="grid-template-columns: 42px 1.4fr 1fr 1.2fr;">
+                <div class="excel-row-num">${p.rowNum}</div>
+                <div class="sheet-cell font-semibold xl-ref-target" data-coord="A${p.rowNum}">${p.name}</div>
+                <div class="sheet-cell font-mono-code xl-ref-target" data-coord="B${p.rowNum}">${p.qtd}</div>
+                <div class="sheet-cell font-mono-code xl-ref-target" data-coord="C${p.rowNum}">${formatBRL(p.price)}</div>
+              </div>
+            `).join("")}
+            <div class="grid bg-slate-100 h-5" style="grid-template-columns: 42px 1fr;">
+              <div class="excel-row-num">6</div>
+              <div class="sheet-cell"></div>
+            </div>
+            <div class="grid bg-amber-50/60" style="grid-template-columns: 42px 2.4fr 1.2fr;">
+              <div class="excel-row-num">7</div>
+              <div class="sheet-cell text-xs font-bold text-gray-800">1. QUAL A AMPLITUDE DA QUANTIDADE DOS PRODUTOS HDD 2TB E PENDRIVE?</div>
+              <div class="sheet-cell" data-coord="C7">
+                <div class="xl-cell-box">
+                  <input type="text" data-cell="C7" id="q8-amp" class="xl-input" />
+                </div>
+              </div>
+            </div>
+            <div class="grid bg-amber-50/60" style="grid-template-columns: 42px 2.4fr 1.2fr;">
+              <div class="excel-row-num">8</div>
+              <div class="sheet-cell text-xs font-bold text-gray-800">2. QUAL A MÉDIA DO PREÇO DE REVENDA ENTRE HDD 2TB E PENDRIVE?</div>
+              <div class="sheet-cell" data-coord="C8">
+                <div class="xl-cell-box">
+                  <input type="text" data-cell="C8" id="q8-med" class="xl-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+
+      const ampInp = document.getElementById("q8-amp");
+      const medInp = document.getElementById("q8-med");
+
+      const recalcQ8 = () => {
+        const cellMap = {};
+        q.products.forEach(p => {
+          cellMap[`B${p.rowNum}`] = p.qtd;
+          cellMap[`C${p.rowNum}`] = p.price;
+        });
+
+        const fAmp = ampInp.dataset.formula || "";
+        const fMed = medInp.dataset.formula || "";
+
+        const resAmp = evaluateExcelFormula(fAmp, cellMap, "int");
+        const resMed = evaluateExcelFormula(fMed, cellMap, "brl");
+
+        applyEvaluatedDisplayToInput(ampInp, resAmp);
+        applyEvaluatedDisplayToInput(medInp, resMed);
+
+        state.answers[q.id] = {
+          ampNum: resAmp.num,
+          ampFormula: fAmp,
+          medNum: resMed.num,
+          medFormula: fMed
+        };
+
+        document.getElementById("btn-next-question").disabled = !(fAmp !== "" && fMed !== "");
+      };
+
+      enableExcelMousePointing(wrapper, recalcQ8);
+      attachColumnFillHandle(wrapper, [ampInp], recalcQ8);
+      attachColumnFillHandle(wrapper, [medInp], recalcQ8);
+    }
+
+    // --- TIPO 4: PLANILHA QUESTÃO 11 ---
+    function renderSheetQ11(q, container) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-0";
+      wrapper.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 mb-3">
+          <strong>Modo Excel Ativo:</strong> Clique em <strong>D3</strong>, digite <code>=</code>, clique nas células desejadas, aperte <strong>F4</strong> sobre <code>B1</code> para travar (<code>$B$1</code>), pressione <strong>Enter</strong> e arraste a alça verde até <strong>D5</strong>.
+        </div>
+        <div class="fx-bar">
+          <span class="fx-cell-coord bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#156082] min-w-[46px] text-center">D3</span>
+          <span class="text-slate-400 font-bold italic">fx</span>
+          <span class="fx-formula-text text-slate-700 truncate"></span>
+        </div>
+        <div class="excel-wrapper rounded-t-none">
+          <div class="min-w-[620px]">
+            <div class="grid" style="grid-template-columns: 42px 1.4fr 0.8fr 1.1fr 1.4fr;">
+              <div class="excel-col-header bg-slate-300"></div>
+              <div class="excel-col-header">A</div>
+              <div class="excel-col-header">B</div>
+              <div class="excel-col-header">C</div>
+              <div class="excel-col-header">D</div>
+            </div>
+            <div class="grid bg-amber-50 font-bold text-xs text-amber-900" style="grid-template-columns: 42px 1.4fr 0.8fr 1.1fr 1.4fr;">
+              <div class="excel-row-num">1</div>
+              <div class="sheet-cell">REAJUSTE SALARIAL</div>
+              <div class="sheet-cell font-mono-code text-[#156082] text-sm xl-ref-target" data-coord="B1">10%</div>
+              <div class="sheet-cell"></div>
+              <div class="sheet-cell"></div>
+            </div>
+            <div class="grid sheet-header" style="grid-template-columns: 42px 1.4fr 0.8fr 1.1fr 1.4fr;">
+              <div class="excel-row-num">2</div>
+              <div class="sheet-cell">FUNCIONÁRIO</div>
+              <div class="sheet-cell">CÓD</div>
+              <div class="sheet-cell">SALÁRIO</div>
+              <div class="sheet-cell">SALÁRIO REAJUSTADO</div>
+            </div>
+            ${q.employees.map((emp, idx) => `
+              <div class="grid bg-white" style="grid-template-columns: 42px 1.4fr 0.8fr 1.1fr 1.4fr;">
+                <div class="excel-row-num">${emp.rowNum}</div>
+                <div class="sheet-cell font-semibold text-gray-800 xl-ref-target" data-coord="A${emp.rowNum}">${emp.name}</div>
+                <div class="sheet-cell font-mono-code text-gray-600 xl-ref-target" data-coord="B${emp.rowNum}">${emp.cod}</div>
+                <div class="sheet-cell font-mono-code xl-ref-target" data-coord="C${emp.rowNum}">${formatBRL(emp.salary)}</div>
+                <div class="sheet-cell" data-coord="D${emp.rowNum}">
+                  <div class="xl-cell-box">
+                    <input type="text" data-cell="D${emp.rowNum}" data-idx="${idx}" class="xl-input q11-inp" />
+                    <div class="xl-fill-handle" title="Arraste para baixo"></div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+
+      const inputs = wrapper.querySelectorAll(".q11-inp");
+      const recalcQ11 = () => {
+        const cellMap = { B1: 0.10 };
+        q.employees.forEach(emp => {
+          cellMap[`C${emp.rowNum}`] = emp.salary;
+        });
+
+        const results = [];
+        let allFilled = true;
+
+        inputs.forEach(inp => {
+          const f = inp.dataset.formula || "";
+          if (!f) allFilled = false;
+          const res = evaluateExcelFormula(f, cellMap, "brl");
+          applyEvaluatedDisplayToInput(inp, res);
+          results.push({ num: res.num, formula: f });
+        });
+
+        state.answers[q.id] = results;
+        document.getElementById("btn-next-question").disabled = !allFilled;
+      };
+
+      enableExcelMousePointing(wrapper, recalcQ11);
+      attachColumnFillHandle(wrapper, inputs, recalcQ11);
+    }
+
+    // --- TIPO 5: PLANILHA QUESTÃO 15 (PROCV INSS + SELEÇÃO DE MATRIZ + F4 + SOMA EM B12) ---
+    function renderSheetQ15(q, container) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-0";
+      wrapper.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 mb-3">
+          <strong>Modo Excel Ativo:</strong> Em <strong>B9</strong>, digite <code>=PROCV(</code>, clique em <strong>A9</strong>, digite <code>;</code>, <strong>arraste o mouse de A3 até E6</strong>, pressione <strong>F4</strong> para travar (<code>$A$3:$E$6</code>), digite <code>;3)</code> e aperte <strong>Enter</strong>. Depois arraste a alça verde até <strong>B11</strong> e faça <code>=SOMA(</code> selecionando de <strong>B9 até B11</strong> na célula <strong>B12</strong>!
+        </div>
+        <div class="fx-bar">
+          <span class="fx-cell-coord bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#156082] min-w-[46px] text-center">B9</span>
+          <span class="text-slate-400 font-bold italic">fx</span>
+          <span class="fx-formula-text text-slate-700 truncate"></span>
+        </div>
+        <div class="excel-wrapper rounded-t-none">
+          <div class="min-w-[600px]">
+            <!-- Colunas A..E -->
+            <div class="grid" style="grid-template-columns: 42px 1fr 1fr 0.9fr 1.1fr 1fr;">
+              <div class="excel-col-header bg-slate-300"></div>
+              <div class="excel-col-header">A</div>
+              <div class="excel-col-header">B</div>
+              <div class="excel-col-header">C</div>
+              <div class="excel-col-header">D</div>
+              <div class="excel-col-header">E</div>
+            </div>
+
+            <!-- Linha 1 -->
+            <div class="grid bg-slate-800 text-white text-xs font-bold" style="grid-template-columns: 42px 1fr 1fr 0.9fr 1.1fr 1fr;">
+              <div class="excel-row-num">1</div>
+              <div class="sheet-cell col-span-5 justify-center uppercase tracking-wider">Tabela de Contribuição INSS</div>
+            </div>
+
+            <!-- Linha 2 -->
+            <div class="grid sheet-header" style="grid-template-columns: 42px 1fr 1fr 0.9fr 1.1fr 1fr;">
+              <div class="excel-row-num">2</div>
+              <div class="sheet-cell">Valor De</div>
+              <div class="sheet-cell">Até</div>
+              <div class="sheet-cell">Alíquota</div>
+              <div class="sheet-cell">Valor por Faixa</div>
+              <div class="sheet-cell">Deduções</div>
+            </div>
+
+            <!-- Linhas 3 a 6 -->
+            ${q.inssTable.map(row => `
+              <div class="grid bg-white text-xs font-mono-code" style="grid-template-columns: 42px 1fr 1fr 0.9fr 1.1fr 1fr;">
+                <div class="excel-row-num">${row.rowNum}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="A${row.rowNum}">${formatBRL(row.de)}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="B${row.rowNum}">${formatBRL(row.ate)}</div>
+                <div class="sheet-cell font-bold text-[#156082] xl-ref-target" data-coord="C${row.rowNum}">${formatPercent(row.aliq)}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="D${row.rowNum}">${row.faixa}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="E${row.rowNum}">${row.ded}</div>
+              </div>
+            `).join("")}
+
+            <!-- Linha 7 -->
+            <div class="grid bg-slate-100 h-6" style="grid-template-columns: 42px 1fr;">
+              <div class="excel-row-num">7</div>
+              <div class="sheet-cell"></div>
+            </div>
+
+            <!-- Linha 8 -->
+            <div class="grid sheet-header" style="grid-template-columns: 42px 2fr 3fr;">
+              <div class="excel-row-num">8</div>
+              <div class="sheet-cell">SALÁRIOS</div>
+              <div class="sheet-cell">ALÍQUOTA</div>
+            </div>
+
+            <!-- Linhas 9 a 11 -->
+            ${q.salaries.map((s, idx) => `
+              <div class="grid bg-white" style="grid-template-columns: 42px 2fr 3fr;">
+                <div class="excel-row-num">${s.rowNum}</div>
+                <div class="sheet-cell font-mono-code font-semibold xl-ref-target" data-coord="A${s.rowNum}">${s.value}</div>
+                <div class="sheet-cell xl-ref-target" data-coord="B${s.rowNum}">
+                  <div class="xl-cell-box">
+                    <input type="text" data-cell="B${s.rowNum}" data-idx="${idx}" class="xl-input q15-inp" />
+                    <div class="xl-fill-handle" title="Arraste para baixo"></div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+
+            <!-- Linha 12: Soma das Alíquotas -->
+            <div class="grid bg-slate-100 font-bold" style="grid-template-columns: 42px 2fr 3fr;">
+              <div class="excel-row-num">12</div>
+              <div class="sheet-cell text-xs uppercase text-[#156082]">SOMA DE TODAS AS ALÍQUOTAS:</div>
+              <div class="sheet-cell" data-coord="B12">
+                <div class="xl-cell-box">
+                  <input type="text" data-cell="B12" id="q15-sum-inp" class="xl-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+
+      const aliqInputs = wrapper.querySelectorAll(".q15-inp");
+      const sumInput = document.getElementById("q15-sum-inp");
+
+      const procvINSS = (salaryVal, colIdx) => {
+        if (isNaN(salaryVal) || colIdx !== 3) return NaN;
+        for (let i = q.inssTable.length - 1; i >= 0; i--) {
+          if (salaryVal >= q.inssTable[i].de) {
+            return q.inssTable[i].aliq;
+          }
+        }
+        return NaN;
+      };
+
+      const recalcQ15 = () => {
+        const cellMap = {};
+        q.salaries.forEach(s => {
+          cellMap[`A${s.rowNum}`] = s.rawVal;
+        });
+
+        const aliqResults = [];
+        let allFilled = true;
+
+        aliqInputs.forEach((inp, i) => {
+          const rNum = q.salaries[i].rowNum;
+          const f = inp.dataset.formula || "";
+          if (!f) allFilled = false;
+          const res = evaluateExcelFormula(f, cellMap, "percent", procvINSS);
+          cellMap[`B${rNum}`] = res.num;
+          applyEvaluatedDisplayToInput(inp, res);
+          aliqResults.push({ num: res.num, formula: f });
+        });
+
+        const fSum = sumInput.dataset.formula || "";
+        if (!fSum) allFilled = false;
+        const resSum = evaluateExcelFormula(fSum, cellMap, "percent", procvINSS);
+        applyEvaluatedDisplayToInput(sumInput, resSum);
+
+        state.answers[q.id] = {
+          aliqs: aliqResults,
+          sumNum: resSum.num,
+          sumFormula: fSum
+        };
+
+        document.getElementById("btn-next-question").disabled = !allFilled;
+      };
+
+      enableExcelMousePointing(wrapper, recalcQ15);
+      attachColumnFillHandle(wrapper, aliqInputs, recalcQ15);
+      attachColumnFillHandle(wrapper, [sumInput], recalcQ15);
+    }
+
+    // =========================================================================
+    // BOTÃO PRÓXIMA QUESTÃO / FINALIZAR
+    // =========================================================================
+    document.getElementById("btn-next-question").addEventListener("click", () => {
+      if (document.activeElement) document.activeElement.blur();
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        clearInterval(state.timerInterval);
+        finishExam();
+      }
+    });
+
+    // =========================================================================
+    // CORREÇÃO FINAL E GERAÇÃO DO GABARITO
+    // =========================================================================
+    function finishExam() {
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+
+      const timeSpent = TOTAL_TIME_SECONDS - Math.max(0, state.timeRemaining);
+      const spentMins = Math.floor(timeSpent / 60);
+      const spentSecs = timeSpent % 60;
+
+      document.getElementById("result-student-name").textContent = state.studentName;
+      document.getElementById("result-student-meta").textContent =
+        `Turma: ${state.studentClass} • Tempo utilizado: ${spentMins}min ${spentSecs}s` +
+        (state.finishedByTimeout ? " (Enviada automaticamente pelo tempo limite)" : "");
+
+      let totalScore = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      const orderedQuestions = [...state.questions].sort((a, b) => {
+        return RAW_QUESTIONS.findIndex(x => x.id === a.id) - RAW_QUESTIONS.findIndex(x => x.id === b.id);
+      });
+
+      const gabaritoContainer = document.getElementById("gabarito-list");
+      gabaritoContainer.innerHTML = "";
+
+      orderedQuestions.forEach(q => {
+        const ans = state.answers[q.id];
+        let isCorrect = false;
+        let earned = 0;
+        let userSummary = "Não respondida";
+        let correctSummary = "";
+
+        if (q.type === "mcq") {
+          const letters = ["A", "B", "C", "D"];
+          correctSummary = `${letters[q.correct]}) ${q.options[q.correct]}`;
+          if (ans !== undefined && ans !== null) {
+            userSummary = `${letters[ans]}) ${q.options[ans]}`;
+            if (ans === q.correct) {
+              isCorrect = true;
+              earned = q.weight;
+            }
+          }
+        } else if (q.type === "sheet_q7") {
+          correctSummary = `Total Compra (D8): ${formatBRL(q.expectedTotalCompra)} | Total Geral Revenda (F8): ${formatBRL(q.expectedTotalRevenda)}`;
+          if (ans) {
+            userSummary = `D8: ${formatBRL(ans.d8Num)} (${ans.d8Formula || "sem fórmula"}) | F8: ${formatBRL(ans.f8Num)} (${ans.f8Formula || "sem fórmula"})`;
+            const f8Ok = isClose(ans.f8Num, q.expectedTotalRevenda, 0.50);
+            if (f8Ok) {
+              isCorrect = true;
+              earned = q.weight;
+            }
+          }
+        } else if (q.type === "sheet_q8") {
+          correctSummary = `Amplitude: 897 (ex: =B2-B4) | Média Preço Revenda: R$ 131,00 (ex: =MÉDIA(C2;C4))`;
+          if (ans) {
+            userSummary = `Amplitude: ${isNaN(ans.ampNum) ? "-" : ans.ampNum} (${ans.ampFormula}) | Média: ${formatBRL(ans.medNum)} (${ans.medFormula})`;
+            const ampOk = isClose(ans.ampNum, q.expectedAmplitude, 0.1);
+            const medOk = isClose(ans.medNum, q.expectedMedia, 0.1);
+
+            if (ampOk && medOk) {
+              isCorrect = true;
+              earned = q.weight;
+            } else if (ampOk || medOk) {
+              earned = q.weight / 2;
+            }
+          }
+        } else if (q.type === "sheet_q11") {
+          correctSummary = q.employees.map(e => `${e.name}: ${formatBRL(e.expected)}`).join(" | ");
+          if (ans && Array.isArray(ans)) {
+            userSummary = q.employees.map((e, i) => `${e.name}: ${formatBRL(ans[i]?.num)} (${ans[i]?.formula || "-"})`).join(" | ");
+            let hits = 0;
+            q.employees.forEach((e, i) => {
+              if (isClose(ans[i]?.num, e.expected, 0.50)) hits++;
+            });
+            if (hits === 3) {
+              isCorrect = true;
+              earned = q.weight;
+            } else if (hits > 0) {
+              earned = (q.weight / 3) * hits;
+            }
+          }
+        } else if (q.type === "sheet_q15") {
+          correctSummary = `Alíquotas: 14,0% | 9,0% | 9,0% — Soma Total (B12): 32,0% (=SOMA(B9:B11))`;
+          if (ans) {
+            const aliqStr = ans.aliqs.map(a => `${formatPercent(a.num)} (${a.formula || "-"})`).join(" | ");
+            userSummary = `Alíquotas: ${aliqStr} — Soma B12: ${formatPercent(ans.sumNum)} (${ans.sumFormula || "-"})`;
+
+            const a0 = isClose(ans.aliqs[0]?.num, 14.0, 0.1);
+            const a1 = isClose(ans.aliqs[1]?.num, 9.0, 0.1);
+            const a2 = isClose(ans.aliqs[2]?.num, 9.0, 0.1);
+            const sumOk = isClose(ans.sumNum, 32.0, 0.1);
+
+            if (a0 && a1 && a2 && sumOk) {
+              isCorrect = true;
+              earned = q.weight;
+            }
+          }
+        }
+
+        totalScore += earned;
+        if (isCorrect) correctCount++;
+        else wrongCount++;
+
+        const card = document.createElement("div");
+        card.className = isCorrect
+          ? "bg-green-50 border-2 border-green-500 rounded-xl p-5 shadow-sm"
+          : "bg-red-50 border-2 border-red-500 rounded-xl p-5 shadow-sm";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-2.5 py-1 rounded-md ${
+              isCorrect ? "bg-green-600 text-white" : "bg-red-600 text-white"
+            }">
+              ${isCorrect ? "✓ Acertou" : "✕ Errou"} • Questão ${q.origNum}
+            </span>
+            <span class="text-xs font-bold ${isCorrect ? "text-green-800" : "text-red-800"}">
+              Pontuação: ${earned.toFixed(2).replace(".", ",")} / ${q.weight.toFixed(2).replace(".", ",")} pt
+            </span>
+          </div>
+          <p class="text-sm font-bold text-gray-800 mb-3">${q.title}</p>
+          <div class="text-xs sm:text-sm space-y-1.5 bg-white/80 p-3 rounded-lg border ${
+            isCorrect ? "border-green-200" : "border-red-200"
+          }">
+            <p class="${isCorrect ? "text-green-900" : "text-red-900"}">
+              <strong>Sua resposta:</strong> ${userSummary}
+            </p>
+            ${
+              !isCorrect
+                ? `<p class="text-green-800"><strong>Gabarito correto:</strong> ${correctSummary}</p>`
+                : ""
+            }
+          </div>
+        `;
+
+        gabaritoContainer.appendChild(card);
+      });
+
+      const finalScoreFormatted = Math.min(10, totalScore).toFixed(2).replace(".", ",");
+      document.getElementById("result-score").textContent = finalScoreFormatted;
+      document.getElementById("count-correct").textContent = correctCount;
+      document.getElementById("count-wrong").textContent = wrongCount;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
